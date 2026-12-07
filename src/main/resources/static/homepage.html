@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookNest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F1E8D6;
+    --card: #FBF6EA;
+    --ink: #23291F;
+    --forest: #33453A;
+    --forest-dark: #212E26;
+    --brass: #A9812F;
+    --brass-light: #C9A257;
+    --rust: #9E4A31;
+    --leaf: #4C6E52;
+    --line: rgba(35,41,31,0.18);
+    --shadow: rgba(35,41,31,0.25);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: radial-gradient(ellipse at top, rgba(255,255,255,0.35), transparent 60%), var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 60px;
+  }
+  a{ color: inherit; }
+  button{ font-family: inherit; cursor:pointer; }
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--forest); opacity: 0.75;
+  }
+
+  header.rail{
+    background: linear-gradient(180deg, var(--forest-dark), var(--forest));
+    color: var(--paper);
+    padding: 14px clamp(16px, 5vw, 56px);
+    display:flex; align-items:center; justify-content:space-between; gap: 16px;
+    position: sticky; top:0; z-index: 30;
+    box-shadow: 0 2px 12px var(--shadow);
+    flex-wrap: wrap;
+  }
+  .brand{
+    font-family:'Fraunces', serif; font-weight:600; font-size:1.15rem;
+    display:flex; align-items:baseline; gap:8px; white-space:nowrap;
+  }
+  .brand small{
+    font-family:'IBM Plex Mono', monospace; font-size:0.63rem; letter-spacing:0.14em;
+    text-transform:uppercase; color: var(--brass-light);
+  }
+  .add-btn{
+    background: var(--brass); color: #2B1D0C; border:none;
+    font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.06em;
+    text-transform:uppercase; padding: 10px 18px; border-radius: 3px;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+    transition: background .2s, transform .1s;
+  }
+  .add-btn:hover{ background: var(--brass-light); }
+  .add-btn:active{ transform: translateY(1px); }
+
+  .header-actions{
+    display:flex; align-items:center; gap: 10px;
+  }
+  .logout-btn{
+    background: transparent; color: var(--paper); border: 1px solid rgba(241, 232, 214, 0.4);
+    font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.06em;
+    text-transform:uppercase; padding: 9px 14px; border-radius: 3px; cursor: pointer;
+    transition: all .2s;
+  }
+  .logout-btn:hover{
+    background: rgba(158, 74, 49, 0.9); border-color: transparent; color: #fff;
+  }
+
+  main{ max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 5vw, 56px); }
+
+  .stats{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+    gap: 12px; margin: 28px 0 8px;
+  }
+  .stat-chip{
+    background: var(--card); border: 1px solid var(--line); border-radius: 4px;
+    padding: 14px 16px; cursor:pointer; text-align:left;
+    transition: box-shadow .2s, transform .15s;
+  }
+  .stat-chip:hover{ box-shadow: 0 4px 10px var(--shadow); transform: translateY(-2px); }
+  .stat-chip.active{ outline: 2px solid var(--brass); outline-offset: -2px; }
+  .stat-chip .num{
+    font-family:'Fraunces', serif; font-weight:700; font-size:1.9rem; color: var(--forest-dark);
+  }
+  .stat-chip .lbl{
+    font-family:'IBM Plex Mono', monospace; font-size:0.65rem; letter-spacing:0.08em;
+    text-transform:uppercase; color: rgba(35,41,31,0.6); margin-top:2px;
+  }
+
+  .loan-panel{
+    margin-top: 22px; border: 1px solid rgba(158,74,49,0.35);
+    background: linear-gradient(160deg, #FBEFE7, #F6E3D6);
+    border-radius: 5px; padding: 16px 18px 6px;
+  }
+  .loan-panel h3{
+    font-family:'Fraunces', serif; font-size:1.05rem; color: var(--rust);
+    display:flex; align-items:center; gap:8px; margin-bottom: 10px;
+  }
+  .loan-list{ display:flex; flex-direction:column; }
+  .loan-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding: 10px 0; border-top: 1px solid rgba(158,74,49,0.18); flex-wrap:wrap;
+  }
+  .loan-row .who{ font-family:'IBM Plex Mono', monospace; font-size: 0.78rem; }
+  .loan-row .who b{ color: var(--rust); }
+  .loan-row .since{ opacity:0.65; font-size:0.75rem; margin-left:6px; }
+  .loan-row .actions{ display:flex; gap:8px; }
+  .mini-btn{
+    background: transparent; border: 1px solid rgba(35,41,31,0.3); border-radius: 3px;
+    font-family:'IBM Plex Mono', monospace; font-size:0.65rem; letter-spacing:0.04em;
+    padding: 6px 10px; color: var(--ink); transition: background .15s;
+  }
+  .mini-btn:hover{ background: rgba(35,41,31,0.06); }
+  .mini-btn.primary{ background: var(--forest); color: var(--paper); border-color: var(--forest); }
+  .mini-btn.primary:hover{ background: var(--forest-dark); }
+
+  .toolbar{
+    display:flex; flex-wrap:wrap; gap: 10px; align-items:center;
+    margin: 26px 0 6px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .toolbar input[type=text]{
+    flex:1; min-width: 180px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 3px; padding: 10px 12px; font-family:'Source Serif 4', serif; font-size:0.92rem;
+  }
+  .toolbar select{
+    background: var(--card); border: 1px solid var(--line); border-radius: 3px;
+    padding: 10px 10px; font-family:'IBM Plex Mono', monospace; font-size:0.72rem; color: var(--ink);
+  }
+  .tabs{ display:flex; flex-wrap:wrap; gap:6px; margin: 14px 0 6px; }
+  .tab{
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 7px 14px; font-family:'IBM Plex Mono', monospace; font-size:0.68rem;
+    letter-spacing:0.05em; text-transform:uppercase; color: var(--ink); opacity:0.75;
+  }
+  .tab.active{ background: var(--forest); color: var(--paper); border-color: var(--forest); opacity:1; }
+
+  .grid{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 18px 16px; margin: 22px 0 40px;
+  }
+  .book{
+    position: relative; border-radius: 4px; padding: 16px 14px 14px;
+    min-height: 200px; display:flex; flex-direction:column; justify-content:space-between;
+    color: #F4EEDD;
+    box-shadow: 2px 4px 8px var(--shadow), inset -6px 0 10px -6px rgba(0,0,0,0.45), inset 3px 0 0 rgba(255,255,255,0.12);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .book:hover{ transform: translateY(-4px); box-shadow: 4px 10px 18px var(--shadow), inset -6px 0 10px -6px rgba(0,0,0,0.45), inset 3px 0 0 rgba(255,255,255,0.16); }
+  .book .spine-rule{ position:absolute; left:9px; top:12px; bottom:12px; width:1px; background: rgba(255,255,255,0.25); }
+  .book .top-row{ display:flex; justify-content:space-between; align-items:flex-start; gap:6px; }
+  .book .genre-mark{ font-family:'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+  .book .status-dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; margin-top:2px; box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+  .book h3{ font-family:'Fraunces', serif; font-weight:600; font-size: 0.98rem; line-height: 1.2; margin-top: 8px; }
+  .book p.author{ font-family:'Source Serif 4', serif; font-style: italic; font-size: 0.78rem; opacity: 0.88; margin-top: 5px; }
+  .book .badge-row{ display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+  .book .badge{
+    font-family:'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.03em;
+    padding: 3px 7px; border-radius: 20px; border: 1px solid rgba(244,238,221,0.4);
+    background: rgba(0,0,0,0.15);
+  }
+  .book .badge.lent{ background: rgba(255,255,255,0.9); color:#7A2E17; border-color: transparent; }
+  .book .card-actions{ display:flex; gap:6px; margin-top:12px; }
+  .book .card-actions button{
+    flex:1; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3);
+    color: #F4EEDD; font-family:'IBM Plex Mono', monospace; font-size: 0.6rem;
+    letter-spacing:0.03em; padding: 6px 4px; border-radius: 3px; transition: background .15s;
+  }
+  .book .card-actions button:hover{ background: rgba(255,255,255,0.24); }
+
+  .fiction   { background: linear-gradient(160deg, #6E3A34, #4A231F); }
+  .poetry    { background: linear-gradient(160deg, #4C5B45, #2E3A2A); }
+  .science   { background: linear-gradient(160deg, #2B4A57, #16303B); }
+  .history   { background: linear-gradient(160deg, #7A5A2A, #4E3818); }
+  .philosophy{ background: linear-gradient(160deg, #5A3D5E, #372338); }
+  .other     { background: linear-gradient(160deg, #4A4A45, #2C2C28); }
+
+  .empty-state{
+    text-align:center; padding: 60px 20px; color: rgba(35,41,31,0.6);
+    border: 1px dashed var(--line); border-radius: 6px; margin: 30px 0;
+  }
+  .empty-state p{ font-family:'IBM Plex Mono', monospace; font-size:0.78rem; margin-top:6px; }
+
+  .modal-overlay{
+    position:fixed; inset:0; background: rgba(20,24,18,0.55); backdrop-filter: blur(2px);
+    display:none; align-items:center; justify-content:center; z-index: 50; padding: 20px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background: var(--card); border-radius: 6px; width: 100%; max-width: 460px;
+    max-height: 88vh; overflow-y:auto; padding: 26px 26px 22px;
+    box-shadow: 0 24px 50px rgba(0,0,0,0.35);
+  }
+  .modal h3{ font-family:'Fraunces', serif; font-size:1.3rem; margin-bottom: 4px; }
+  .modal .sub{ font-family:'IBM Plex Mono', monospace; font-size:0.68rem; color: rgba(35,41,31,0.55); text-transform:uppercase; letter-spacing:0.06em; margin-bottom: 18px; }
+  .field{ margin-bottom: 14px; }
+  .field label{ display:block; font-family:'IBM Plex Mono', monospace; font-size:0.65rem; letter-spacing:0.06em; text-transform:uppercase; color: var(--forest); margin-bottom:6px; }
+  .field input, .field select, .field textarea{
+    width:100%; background: #fff; border: 1px solid var(--line); border-radius: 3px;
+    padding: 9px 11px; font-family:'Source Serif 4', serif; font-size:0.92rem;
+  }
+  .field textarea{ resize: vertical; min-height: 60px; }
+  .field-row{ display:flex; gap:10px; }
+  .field-row .field{ flex:1; }
+  .modal-actions{ display:flex; justify-content:space-between; align-items:center; margin-top: 18px; gap: 10px; }
+  .btn{
+    border:none; border-radius: 3px; padding: 10px 18px;
+    font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.05em; text-transform:uppercase;
+  }
+  .btn.save{ background: var(--forest); color: var(--paper); }
+  .btn.save:hover{ background: var(--forest-dark); }
+  .btn.cancel{ background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.delete{ background: transparent; color: var(--rust); border: 1px solid rgba(158,74,49,0.4); }
+  .btn.delete:hover{ background: rgba(158,74,49,0.08); }
+
+  .rating-picker{ display:flex; gap:4px; }
+  .rating-picker button{
+    background:none; border:none; font-size:1.3rem; color: rgba(35,41,31,0.25); line-height:1;
+  }
+  .rating-picker button.on{ color: var(--brass); }
+
+  footer{
+    max-width: 1180px; margin: 20px auto 0; padding: 20px clamp(16px,5vw,56px);
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px;
+    font-family:'IBM Plex Mono', monospace; font-size: 0.66rem; color: rgba(35,41,31,0.5);
+    border-top: 1px solid var(--line);
+  }
+  footer button.link{ background:none; border:none; text-decoration: underline; color: rgba(35,41,31,0.55); font-family: inherit; font-size: inherit; }
+
+  @media (max-width: 560px){
+    .field-row{ flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<header class="rail">
+  <div class="brand">🏢 BookVault <small>Corporate Library Portal</small></div>
+  <div class="header-actions">
+    <button class="add-btn" id="openAddBtn">+ Add to Catalog</button>
+    <button class="logout-btn" id="logoutBtn" title="Logout from Corporate Portal">🚪 Logout</button>
+  </div>
+</header>
+
+<main>
+  <p class="eyebrow" style="margin-top:22px;">Enterprise Knowledge Center — Corporate Catalog & Employee Circulation</p>
+
+  <div class="stats" id="statChips"></div>
+
+  <div id="loanPanel"></div>
+
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="Search title, author, or ISBN…">
+    <select id="genreFilter"><option value="all">All Domains</option></select>
+  </div>
+  <div class="tabs" id="statusTabs"></div>
+
+  <div id="bookGrid" class="grid"></div>
+  <div id="emptyState" class="empty-state" style="display:none;">
+    <p class="eyebrow" style="opacity:1;">No books here yet</p>
+    <p>Try a different filter, or add a book to get started.</p>
+  </div>
+</main>
+
+<footer>
+  <span>Marginalia — saved locally in this browser</span>
+  <span>
+    <button class="link" id="exportBtn">Export backup (.json)</button> ·
+    <button class="link" id="importBtn">Import backup</button>
+  </span>
+</footer>
+
+<div class="modal-overlay" id="bookModalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Add a Book</h3>
+    <p class="sub">Catalog entry</p>
+    <div class="field">
+      <label for="f-title">Title</label>
+      <input type="text" id="f-title" placeholder="The Long Ferry">
+    </div>
+    <div class="field">
+      <label for="f-author">Author</label>
+      <input type="text" id="f-author" placeholder="Adaeze Momoh">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="f-genre">Domain / Category</label>
+        <select id="f-genre">
+          <option>Technology & Cloud</option>
+          <option>Software Engineering</option>
+          <option>AI & Machine Learning</option>
+          <option>Business Strategy</option>
+          <option>Product Management</option>
+          <option>Leadership & Management</option>
+          <option>Finance & Economics</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field" id="customGenreField" style="display:none;">
+        <label for="f-genre-custom">Custom Domain</label>
+        <input type="text" id="f-genre-custom" placeholder="e.g. Data Science">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="f-isbn">ISBN / Catalog Code</label>
+        <input type="text" id="f-isbn" placeholder="978-0134494164">
+      </div>
+      <div class="field">
+        <label for="f-qty">Available Copies</label>
+        <input type="number" id="f-qty" value="1" min="1">
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-status">Inventory Status</label>
+      <select id="f-status">
+        <option value="Available">Available for Checkout</option>
+        <option value="Issued">Issued / On Loan</option>
+        <option value="Reserved">Reserved</option>
+      </select>
+    </div>
+    <div class="field" id="ratingField" style="display:none;">
+      <label>Staff Rating</label>
+      <div class="rating-picker" id="ratingPicker">
+        <button type="button" data-v="1">★</button>
+        <button type="button" data-v="2">★</button>
+        <button type="button" data-v="3">★</button>
+        <button type="button" data-v="4">★</button>
+        <button type="button" data-v="5">★</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-notes">Edition / Notes</label>
+      <textarea id="f-notes" placeholder="Corporate reference notes, department edition, location…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn delete" id="deleteBookBtn" style="display:none;">Delete</button>
+      <div style="flex:1;"></div>
+      <button class="btn cancel" id="cancelBookBtn">Cancel</button>
+      <button class="btn save" id="saveBookBtn">Save to Catalog</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="lendModalOverlay">
+  <div class="modal">
+    <h3>Issue Book to Employee</h3>
+    <p class="sub" id="lendBookTitle">—</p>
+    <div class="field">
+      <label for="f-borrower">Employee Name / Employee ID *</label>
+      <input type="text" id="f-borrower" placeholder="EMP-1024 - Sarah Chen">
+    </div>
+    <div class="field">
+      <label for="f-dept">Department</label>
+      <select id="f-dept">
+        <option>Engineering</option>
+        <option>R&D and AI</option>
+        <option>Product Management</option>
+        <option>DevOps & Cloud</option>
+        <option>Data & Analytics</option>
+        <option>Finance & Accounting</option>
+        <option>Human Resources</option>
+        <option>Operations & Legal</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="f-lend-date">Issue Date</label>
+        <input type="date" id="f-lend-date">
+      </div>
+      <div class="field">
+        <label for="f-due-date">Due Date</label>
+        <input type="date" id="f-due-date">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <div style="flex:1;"></div>
+      <button class="btn cancel" id="cancelLendBtn">Cancel</button>
+      <button class="btn save" id="saveLendBtn">Confirm Checkout</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept="application/json" style="display:none;">
+<script src="js/homepage.js"></script>
+
+</body>
+</html>
